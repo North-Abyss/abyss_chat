@@ -2282,6 +2282,7 @@ google_fonts
 image_picker_for_web
 image_picker_macos
 image_picker_platform_interface
+listen
 path_provider
 path_provider_android
 path_provider_foundation
@@ -7107,7 +7108,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 flutter_lints
-flutter_markdown
+flutter_markdown_plus
 flutter_shaders
 image_picker_linux
 image_picker_windows
@@ -23279,6 +23280,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 jni_flutter
+jni_util
 
 Copyright 2026, the Dart project authors.
 
