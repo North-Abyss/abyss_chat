@@ -27,5 +27,15 @@ We do not sell, rent, or share any data with third-party advertisers or services
 ## 4. Changes to This Policy
 If we update this Privacy Policy, the revised version will be indicated by an updated "Effective Date." Since we do not collect contact information, you are encouraged to periodically review this page.
 
-## 5. Contact Us
+## 5. Relay Limitations
+Abyss Chat's core messaging operates over STUN (direct peer-to-peer) with no relay 
+servers involved. Advanced features (Video Calling, File Transfer) may optionally 
+use a third-party TURN relay server when direct connection is not possible.
+
+- **Free Tier Relay**: Limited shared bandwidth (minimum lowest tier). No uptime guarantees.
+- **Custom TURN Server**: Users may configure their own private relay for unlimited access.
+- **Data Routing**: When a relay is used, your data passes through a third-party server. 
+  WebRTC's built-in DTLS/SRTP encryption ensures end-to-end security regardless of relay usage.
+
+## 6. Contact Us
 If you have any questions or concerns about this Privacy Policy, please contact the developer via the official repository or support channels.

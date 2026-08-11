@@ -11,6 +11,7 @@ class User {
   final String? profileImagePath;
   final DateTime? profileUpdatedAt;
   final bool isFavorite;
+  final String? about;
 
   User({
     required this.id,
@@ -25,6 +26,7 @@ class User {
     this.profileImagePath,
     this.profileUpdatedAt,
     this.isFavorite = false,
+    this.about,
   });
 
   User copyWith({
@@ -40,6 +42,7 @@ class User {
     String? profileImagePath,
     DateTime? profileUpdatedAt,
     bool? isFavorite,
+    String? about,
   }) {
     return User(
       id: id ?? this.id,
@@ -54,6 +57,7 @@ class User {
       profileImagePath: profileImagePath ?? this.profileImagePath,
       profileUpdatedAt: profileUpdatedAt ?? this.profileUpdatedAt,
       isFavorite: isFavorite ?? this.isFavorite,
+      about: about ?? this.about,
     );
   }
 
@@ -73,6 +77,7 @@ class User {
           ? DateTime.parse(json['profileUpdatedAt'])
           : null,
       isFavorite: json['isFavorite'] ?? false,
+      about: json['about'],
     );
   }
 
@@ -90,6 +95,7 @@ class User {
       'profileImagePath': profileImagePath,
       'profileUpdatedAt': profileUpdatedAt?.toIso8601String(),
       'isFavorite': isFavorite,
+      'about': about,
     };
   }
 }

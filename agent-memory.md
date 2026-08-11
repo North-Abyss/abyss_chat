@@ -9,7 +9,7 @@
 
 ## 📋 Project Identity
 
-**Version:** 1.1.5
+**Version:** 1.1.6
 **Project Goal:** A cross-platform, decentralized P2P messaging and video calling application (WhatsApp-style) running on Flutter and Riverpod. Includes automated CI/CD for Cloud Compilation and GitHub Pages Web Deployment.
 
 | Field               | Value                                             |
@@ -130,11 +130,13 @@ Houses reusable utilities, UI elements, and constants that are shared across mul
 - [x] Resilient Hot Restart Handling (PeerJS zombie connection handling & Stream disposal)
 - [x] Cross-Platform Voice Messages (Opus encoder on Web, aacLc on Mobile/Desktop)
 - [x] Floating Emoji Keyboard & GIF Dialog Picker
-- [x] Profile Sync Broadcasting across active WebRTC connections
+- [x] **Phase 4:** UI/UX Polish, Guessing Game logic fixes, Markdown support, and Group/Profile Metadata (About, Emoji, Color).
 - [x] WhatsApp-Style Storage Management (Granular chat deletion & visual breakdowns)
 - [x] Web Persistent Storage via IndexedDB (idb_shim) for memory-efficient media caching
-- [x] Multi-Tier TURN/STUN Infrastructure (Google STUN, Cloudflare STUN, Metered Open Relay)
+- [x] Multi-Tier TURN/STUN Infrastructure (STUN-first architecture with gated Open Relay TURN for heavy features)
+- [x] Gated Video Calling and Large File Transfers (>4MB) tied to Advanced Settings toggles
 - [x] Smart Peer Reconnection & Duplicate Contact Mitigation
+- [x] Persistent FIFO Message Outbox Queue (Offline message buffering & deduplication)
 - [x] Call Glare Collision Resolution
 - [x] Hardware Permission Leak Prevention (Camera/Mic full release)
 - [x] Robust Stream Dispatching (Microtask queues to prevent re-entrancy crashes)

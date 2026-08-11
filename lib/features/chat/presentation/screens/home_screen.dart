@@ -323,9 +323,10 @@ class HomeScreen extends ConsumerWidget {
             tooltip: 'Refresh Connection',
             onPressed: () {
               ref.read(chatThreadsProvider.notifier).reconnectSignaling();
-              NotificationService.showMessageNotification(
-                'Abyss Chat',
+              AbyssSnackBar.show(
+                context,
                 'Reconnecting to signaling server...',
+                type: SnackBarType.info,
               );
             },
           ),
@@ -547,7 +548,11 @@ class HomeScreen extends ConsumerWidget {
                     ).colorScheme.primaryContainer.withValues(alpha: 0.5),
                     leading: Stack(
                       children: [
-                        UserAvatar(user: thread.peer, radius: 24),
+                        UserAvatar(
+                          user: thread.peer,
+                          radius: 24,
+                          overrideEmoji: thread.isGroup ? thread.groupEmoji : null,
+                        ),
                         if (thread.isGroup)
                           Positioned(
                             bottom: 0,

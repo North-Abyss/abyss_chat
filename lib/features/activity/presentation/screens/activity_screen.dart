@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:abyss_chat/core/utils/shared_prefs_helper.dart';
 import 'package:abyss_chat/core/widgets/abyss_snackbar.dart';
@@ -137,6 +138,57 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
                               Share.share(_notesController.text);
                             }
                           },
+                        ),
+                        PopupMenuButton<String>(
+                          icon: const Icon(Icons.copy_all),
+                          tooltip: 'Insert Template',
+                          onSelected: (value) {
+                            String template = '';
+                            if (value == 'note') {
+                              template = '''# My Note Title
+
+## Section
+
+- Item one
+- Item two
+
+**Bold** and *italic* text.
+
+> Blockquote
+
+`inline code`
+
+```
+code block
+```''';
+                            } else if (value == 'message') {
+                              template = '''**Hello!** 👋
+
+Here's a quick update:
+- ✅ Done task
+- 🔄 In progress
+
+> _Quote or note_''';
+                            }
+                            
+                            setState(() {
+                              _notesController.text = _notesController.text.isEmpty
+                                  ? template
+                                  : '${_notesController.text}\n\n$template';
+                              _saveNotes();
+                              _isMarkdownPreview = true;
+                            });
+                          },
+                          itemBuilder: (BuildContext context) => [
+                            const PopupMenuItem(
+                              value: 'note',
+                              child: Text('Markdown Note Template'),
+                            ),
+                            const PopupMenuItem(
+                              value: 'message',
+                              child: Text('Markdown Message Template'),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:abyss_chat/features/chat/domain/models/chat_thread.dart';
 import 'package:abyss_chat/features/chat/domain/models/message.dart';
+import 'package:abyss_chat/features/chat/domain/models/message_outbox.dart';
 import 'package:abyss_chat/features/contacts/domain/models/user.dart';
 import "package:abyss_chat/network/mdns_service.dart";
 import 'package:abyss_chat/features/chat/presentation/screens/chat_screen.dart';
@@ -95,6 +96,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
   Timer? _retryTimer;
   final Map<String, DateTime> _lastConnectAttempt = {};
   final Set<String> _initiatedConnections = {};
+  List<OutboxEntry> _outbox = [];
 
   @override
   Future<List<ChatThread>> build() async {
@@ -230,6 +232,10 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
         .where((t) => !t.id.startsWith('{'))
         .toList();
 
+    _outbox = (await storage.loadOutbox())
+        .map((e) => OutboxEntry.fromJson(e))
+        .toList();
+
     // Get actual myId directly from storage in case peerService isn't initialized yet
     final myProfile = await storage.loadUserProfile();
     final actualMyId = myProfile?['id'] as String?;
@@ -304,29 +310,35 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
   }
 
   void _flushAllPendingQueues() {
-    if (!state.hasValue) return;
-    final threads = state.value!;
-    for (final thread in threads) {
-      if (thread.id == myId) continue;
-      if (thread.messages.any((m) => m.status == MessageStatus.pending)) {
-        if (thread.isGroup) {
-          for (final member in thread.members) {
-            if (member.id != myId) {
-              _trySend(
-                member.id,
-                thread.messages.lastWhere(
-                  (m) => m.status == MessageStatus.pending,
-                ),
-              );
-            }
-          }
-        } else {
-          _trySend(
-            thread.id,
-            thread.messages.lastWhere((m) => m.status == MessageStatus.pending),
-          );
-        }
+    if (_outbox.isEmpty) return;
+    final now = DateTime.now();
+    final toRemove = <OutboxEntry>[];
+    for (final entry in _outbox) {
+      if (now.difference(entry.queuedAt).inDays > 7 || entry.retryCount > 100) {
+        _updateMessageStatus(entry.message.id, MessageStatus.failed);
+        toRemove.add(entry);
+        continue;
       }
+
+      final thread = state.value?.firstWhere(
+        (t) => t.id == (entry.message.groupId ?? entry.targetPeerId),
+        orElse: () => ChatThread(id: '', peer: User(id: '', name: '', avatarIcon: 0, avatarColor: 0), messages: [])
+      );
+      final currentMsg = thread?.messages.where((m) => m.id == entry.message.id).firstOrNull;
+      if (currentMsg != null && (currentMsg.status == MessageStatus.delivered || currentMsg.status == MessageStatus.read)) {
+        toRemove.add(entry);
+        continue;
+      }
+
+      bool sent = _trySend(entry.targetPeerId, entry.message, fromQueue: true);
+      if (sent) {
+        toRemove.add(entry);
+      }
+    }
+
+    if (toRemove.isNotEmpty) {
+      _outbox.removeWhere((e) => toRemove.contains(e));
+      ref.read(storageServiceProvider).saveOutbox(_outbox.map((e) => e.toJson()).toList());
     }
   }
 
@@ -777,7 +789,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
     }
   }
 
-  bool _trySend(String targetId, Message message) {
+  bool _trySend(String targetId, Message message, {bool fromQueue = false}) {
     bool sent = ref.read(lanMessengerProvider).sendMessage(targetId, message);
     if (!sent) {
       sent = ref
@@ -790,6 +802,26 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
     if (!sent) {
       // Trigger our full connect flow which includes reverse_connect_request
       connectToPeer(targetId);
+      if (!fromQueue) {
+        _outbox.add(OutboxEntry(
+          targetPeerId: targetId,
+          message: message,
+          queuedAt: DateTime.now(),
+        ));
+        ref.read(storageServiceProvider).saveOutbox(_outbox.map((e) => e.toJson()).toList());
+      } else {
+        final idx = _outbox.indexWhere((e) => e.message.id == message.id && e.targetPeerId == targetId);
+        if (idx != -1) {
+          final old = _outbox[idx];
+          _outbox[idx] = OutboxEntry(
+            targetPeerId: targetId,
+            message: message,
+            queuedAt: old.queuedAt,
+            retryCount: old.retryCount + 1,
+          );
+          ref.read(storageServiceProvider).saveOutbox(_outbox.map((e) => e.toJson()).toList());
+        }
+      }
     }
     return sent;
   }
@@ -800,6 +832,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
     int colorValue, {
     String? newImagePath,
     bool removeImage = false,
+    String? about,
   }) async {
     final storage = ref.read(storageServiceProvider);
     String? finalImagePath;
@@ -813,6 +846,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
       final oldProfile = await storage.loadUserProfile();
       finalImagePath = oldProfile?['profileImagePath'];
       username = oldProfile?['username'];
+      about ??= oldProfile?['about'];
     }
     await storage.saveUserProfile(
       myId ?? '',
@@ -822,6 +856,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
       avatarColor: colorValue,
       profileImagePath: finalImagePath,
       profileUpdatedAt: updateTime,
+      about: about,
     );
     _myName = name;
     final mdnsNotifier = ref.read(nearbyPeersProvider.notifier);
@@ -852,6 +887,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
         'avatarColor': colorValue,
         'profileImageBase64': imageBase64,
         'profileUpdatedAt': updateTime.toIso8601String(),
+        'about': about,
       };
       for (final thread in state.value!) {
         if (!thread.isGroup) {
@@ -892,7 +928,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
     connectToPeer(peerId);
   }
 
-  void createGroup(String groupName, List<User> members) {
+  void createGroup(String groupName, List<User> members, {String? description, String? emoji, int? color, String? imagePath}) {
     if (!state.hasValue) return;
     final threads = List<ChatThread>.from(state.value!);
     final groupId = const Uuid().v4();
@@ -907,6 +943,10 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
       messages: [],
       isGroup: true,
       groupName: groupName,
+      groupImagePath: imagePath,
+      groupDescription: description,
+      groupEmoji: emoji,
+      groupColor: color,
       members: members,
     );
     threads.insert(0, groupThread);
@@ -1377,7 +1417,7 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
     }
   }
 
-  void updateGroupProfile(String groupId, String? name, String? imagePath) {
+  void updateGroupProfile(String groupId, String? name, String? imagePath, {String? description, String? emoji, int? color}) {
     if (!state.hasValue) return;
     final threads = List<ChatThread>.from(state.value!);
     final threadIndex = threads.indexWhere((t) => t.id == groupId);
@@ -1386,6 +1426,9 @@ class ChatThreadsNotifier extends AsyncNotifier<List<ChatThread>> {
       threads[threadIndex] = oldThread.copyWith(
         groupName: name ?? oldThread.groupName,
         groupImagePath: imagePath ?? oldThread.groupImagePath,
+        groupDescription: description ?? oldThread.groupDescription,
+        groupEmoji: emoji ?? oldThread.groupEmoji,
+        groupColor: color ?? oldThread.groupColor,
         peer: oldThread.peer.copyWith(
           name: name ?? oldThread.groupName,
           profileImagePath: imagePath ?? oldThread.groupImagePath,

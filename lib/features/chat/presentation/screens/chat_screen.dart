@@ -22,6 +22,7 @@ import 'package:abyss_chat/features/contacts/presentation/screens/contact_profil
 import 'package:abyss_chat/core/widgets/user_avatar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:abyss_chat/features/calling/domain/call_controller.dart';
+import 'package:abyss_chat/features/settings/domain/settings_controller.dart';
 import 'package:abyss_chat/features/chat/presentation/widgets/media_composer_overlay.dart';
 import 'package:abyss_chat/app/gif_provider.dart';
 import 'package:abyss_chat/network/web_storage.dart';
@@ -156,14 +157,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           return KeyEventResult.handled;
         }
       }
-      if (event is KeyDownEvent &&
-          event.logicalKey == LogicalKeyboardKey.keyV) {
-        if (!kIsWeb &&
-            (HardwareKeyboard.instance.isControlPressed ||
-                HardwareKeyboard.instance.isMetaPressed)) {
-          _handlePaste();
-        }
-      }
       return KeyEventResult.ignored;
     };
   }
@@ -232,19 +225,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  Future<void> _handlePaste() async {
-    try {
-      final reader = await SystemClipboard.instance?.read();
-      if (reader != null) {
-        await _processClipboardReader(reader);
-      }
-    } catch (e) {
-      debugPrint('Error handling paste: $e');
-    }
-  }
-
   Future<void> _processClipboardReader(ClipboardReader reader) async {
     List<PickedMedia> mediaList = [];
+    bool hasText = false;
+
     for (final item in reader.items) {
       if (item.canProvide(Formats.fileUri)) {
         final uri = await item.readValue(Formats.fileUri);
@@ -264,14 +248,79 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (bytes != null) {
           mediaList.add(PickedMedia(name: 'pasted_image.png', bytes: bytes));
         }
+      } else if (item.canProvide(Formats.plainText)) {
+        hasText = true;
       }
     }
+
     if (mediaList.isNotEmpty) {
       _addStagedMedia(mediaList);
+    } else if (hasText && kIsWeb) {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (data?.text != null && data!.text!.isNotEmpty) {
+        final text = data.text!;
+        final selection = _textController.selection;
+        final currentText = _textController.text;
+        if (selection.isValid) {
+          _textController.text = currentText.replaceRange(
+            selection.start, selection.end, text,
+          );
+          _textController.selection = TextSelection.collapsed(
+            offset: selection.start + text.length,
+          );
+        } else {
+          _textController.text = currentText + text;
+          _textController.selection = TextSelection.collapsed(
+            offset: _textController.text.length,
+          );
+        }
+      }
     }
   }
 
   void _addStagedMedia(List<PickedMedia> mediaList) {
+    final settingsAsync = ref.read(appSettingsProvider);
+    if (settingsAsync is AsyncData) {
+      final settings = settingsAsync.value!;
+      if (!settings.fileTransferEnabled) {
+        final hasLargeFile = mediaList.any((m) => m.bytes.length > 4 * 1024 * 1024);
+        if (hasLargeFile) {
+          showModalBottomSheet(
+            context: context,
+            builder: (context) => Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Large File Transfer Disabled',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Sending files larger than 4MB requires a relay server. Enable it in Settings > Advanced Features.',
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          );
+          mediaList = mediaList.where((m) => m.bytes.length <= 4 * 1024 * 1024).toList();
+          if (mediaList.isEmpty) return;
+        }
+      }
+    }
+
     setState(() {
       _stagedMedia.addAll(mediaList);
     });
@@ -2123,44 +2172,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                     TextInputType.multiline,
                                                 textInputAction:
                                                     TextInputAction.newline,
-                                                contentInsertionConfiguration: ContentInsertionConfiguration(
-                                                  onContentInserted:
-                                                      (
-                                                        KeyboardInsertedContent
-                                                        content,
-                                                      ) {
-                                                        if (content.data !=
-                                                            null) {
-                                                          final isImage =
-                                                              content.mimeType
-                                                                  .startsWith(
-                                                                    'image/',
-                                                                  );
-                                                          if (isImage) {
-                                                            final ext = content
-                                                                .mimeType
-                                                                .split('/')
-                                                                .last;
-                                                            ref
-                                                                .read(
-                                                                  chatThreadsProvider
-                                                                      .notifier,
-                                                                )
-                                                                .sendMediaMessage(
-                                                                  widget
-                                                                      .threadId,
-                                                                  'Sent an image',
-                                                                  MessageType
-                                                                      .image,
-                                                                  content.data!,
-                                                                  ext.isEmpty
-                                                                      ? 'png'
-                                                                      : ext,
-                                                                );
-                                                          }
-                                                        }
-                                                      },
-                                                ),
                                                 decoration:
                                                     const InputDecoration(
                                                       hintText: 'Message',
@@ -2673,6 +2684,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _handleCall(ChatThread thread, bool isVideo) async {
     final myId = ref.read(chatThreadsProvider.notifier).myId;
+    
+    if (isVideo) {
+      final settingsAsync = ref.read(appSettingsProvider);
+      if (settingsAsync is AsyncData) {
+        final settings = settingsAsync.value!;
+        if (!settings.videoCallEnabled) {
+          showModalBottomSheet(
+            context: context,
+            builder: (context) => Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Video Calling Disabled',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Video calling requires a relay server for best connectivity. Enable it in Settings > Advanced Features.',
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          // We could route to settings here, but popping is fine
+                        },
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          );
+          return;
+        }
+      }
+    }
+
     final callPeers = thread.isGroup
         ? thread.members.where((m) => m.id != myId).toList()
         : [thread.peer];

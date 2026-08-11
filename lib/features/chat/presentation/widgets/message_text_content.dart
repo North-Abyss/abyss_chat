@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:abyss_chat/features/chat/domain/models/message.dart';
 import 'package:any_link_preview/any_link_preview.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -69,8 +70,21 @@ class MessageTextContent extends StatelessWidget {
       );
     }
 
-    // Default plain text
-    return Text(msg.text, style: TextStyle(fontSize: 15, color: textColor));
+    // Render as Markdown
+    return MarkdownBody(
+      data: msg.text,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(fontSize: 15, color: textColor),
+        listBullet: TextStyle(fontSize: 15, color: textColor),
+        code: TextStyle(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+      ),
+      onTapLink: (text, href, title) {
+        if (href != null) launchUrl(Uri.parse(href));
+      },
+    );
   }
 
   Widget _buildPreview(String url, BuildContext context) {

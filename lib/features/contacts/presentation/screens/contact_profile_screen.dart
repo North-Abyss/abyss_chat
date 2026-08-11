@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:abyss_chat/features/contacts/domain/models/user.dart';
 import 'package:abyss_chat/core/widgets/user_avatar.dart';
 import 'package:abyss_chat/features/contacts/domain/contacts_controller.dart';
+import 'package:abyss_chat/features/chat/presentation/screens/chat_screen.dart';
+import 'package:abyss_chat/features/calling/domain/call_controller.dart';
+import 'package:abyss_chat/features/settings/domain/settings_controller.dart';
+import 'package:abyss_chat/core/widgets/abyss_snackbar.dart';
 import 'package:share_plus/share_plus.dart';
 
 class ContactProfileScreen extends ConsumerWidget {
@@ -91,13 +95,82 @@ class ContactProfileScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildActionButton(context, Icons.message, 'Message', () {
-                      Navigator.pop(context);
-                      // Already in chat if navigated from chat, else find thread
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => ChatScreen(threadId: livePeer.id)),
+                      );
                     }),
-                    _buildActionButton(context, Icons.call, 'Audio', () {}),
-                    _buildActionButton(context, Icons.videocam, 'Video', () {}),
+                    _buildActionButton(context, Icons.call, 'Audio', () {
+                      ref.read(callProvider.notifier).startCall([livePeer], false, isGroup: false);
+                    }),
+                    _buildActionButton(context, Icons.videocam, 'Video', () {
+                      final settingsAsync = ref.read(appSettingsProvider);
+                      if (settingsAsync is AsyncData && !settingsAsync.value!.videoCallEnabled) {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (context) => Padding(
+                            padding: const EdgeInsets.all(24.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Video Calling Disabled',
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Video calling requires a relay server for best connectivity. Enable it in Settings > Advanced Features.',
+                                ),
+                                const SizedBox(height: 24),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text('OK'),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      ref.read(callProvider.notifier).startCall([livePeer], true, isGroup: false);
+                    }),
                   ],
                 ),
+                if (livePeer.about != null && livePeer.about!.isNotEmpty) ...[
+                  const Divider(height: 32),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'About',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          livePeer.about!,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const Divider(height: 32),
                 ListTile(
                   leading: Icon(
@@ -114,23 +187,35 @@ class ContactProfileScreen extends ConsumerWidget {
                           );
                     },
                   ),
+                  onTap: () {
+                    ref.read(contactsProvider.notifier).updateContactMetadata(
+                          livePeer.id,
+                          isFavorite: !livePeer.isFavorite,
+                        );
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo),
                   title: const Text('Media, links, and docs'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {},
+                  onTap: () {
+                    AbyssSnackBar.show(context, 'Media viewer coming soon!');
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.star),
                   title: const Text('Starred messages'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {},
+                  onTap: () {
+                    AbyssSnackBar.show(context, 'Starred messages coming soon!');
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.search),
                   title: const Text('Search'),
-                  onTap: () {},
+                  onTap: () {
+                    AbyssSnackBar.show(context, 'Search directly from the chat screen!');
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.share),

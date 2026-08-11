@@ -40,34 +40,99 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
     }
   }
 
-  Future<void> _renameGroup(String currentName) async {
-    final controller = TextEditingController(text: currentName);
-    final newName = await showDialog<String>(
+  Future<void> _editGroupProfile(ChatThread liveThread) async {
+    final nameController = TextEditingController(text: liveThread.groupName);
+    final descController = TextEditingController(text: liveThread.groupDescription);
+    final emojiController = TextEditingController(text: liveThread.groupEmoji ?? '🚀');
+    int selectedColor = liveThread.groupColor ?? 0xFF6750A4;
+
+    final colors = [0xFF6750A4, 0xFFE91E63, 0xFF9C27B0, 0xFF3F51B5, 0xFF4CAF50, 0xFFFF9800, 0xFF795548, 0xFF607D8B];
+
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rename Group'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(hintText: 'Group Name'),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text('Edit Group Profile'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(labelText: 'Group Name'),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: descController,
+                    decoration: const InputDecoration(labelText: 'Description'),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: emojiController,
+                    decoration: const InputDecoration(labelText: 'Group Emoji (e.g. 🚀)'),
+                    maxLength: 4,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Color', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: colors.map((c) => InkWell(
+                      onTap: () => setState(() => selectedColor = c),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Color(c),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: selectedColor == c ? Colors.white : Colors.transparent, width: 2),
+                        ),
+                      ),
+                    )).toList(),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context); // Close dialog
+                      _pickImage(); // Open image picker directly
+                    },
+                    icon: const Icon(Icons.image),
+                    label: const Text('Upload Group Image'),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, {
+                  'name': nameController.text.trim(),
+                  'desc': descController.text.trim(),
+                  'emoji': emojiController.text.trim().isNotEmpty ? emojiController.text.trim() : '🚀',
+                  'color': selectedColor,
+                }),
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
       ),
     );
 
-    if (newName != null && newName.isNotEmpty && newName != currentName) {
-      ref
-          .read(chatThreadsProvider.notifier)
-          .updateGroupProfile(widget.thread.id, newName, null);
+    if (result != null) {
+      ref.read(chatThreadsProvider.notifier).updateGroupProfile(
+        widget.thread.id,
+        result['name'],
+        null,
+        description: result['desc'],
+        emoji: result['emoji'],
+        color: result['color'],
+      );
     }
   }
 
@@ -96,8 +161,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
               ),
               IconButton(
                 icon: const Icon(Icons.edit),
-                onPressed: () =>
-                    _renameGroup(liveThread.groupName ?? 'Group Info'),
+                onPressed: () => _editGroupProfile(liveThread),
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
@@ -113,14 +177,16 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                             fit: BoxFit.cover,
                           )
                         : Center(
-                            child: Icon(
-                              Icons.group,
-                              size: 100,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onPrimaryContainer
-                                  .withValues(alpha: 0.5),
-                            ),
+                          child: liveThread.groupEmoji != null
+                              ? Text(liveThread.groupEmoji!, style: const TextStyle(fontSize: 60))
+                              : Icon(
+                                  Icons.group,
+                                  size: 100,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimaryContainer
+                                      .withValues(alpha: 0.5),
+                                ),
                           ),
                   ),
                   Positioned(
@@ -141,6 +207,30 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
+                if (liveThread.groupDescription != null && liveThread.groupDescription!.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Description',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          liveThread.groupDescription!,
+                          style: const TextStyle(fontSize: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 32),
+                ],
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(

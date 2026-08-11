@@ -37,4 +37,14 @@ Because Abyss Chat operates on a decentralized P2P network, the developers and c
 - **Stay Safe:** Only connect and share your 6-digit Peer ID with people you trust.
 - **Respect Others:** Do not use this application to harass, abuse, or distribute illegal content.
 
+## 6. Relay Limitations
+Abyss Chat's core messaging operates over STUN (direct peer-to-peer) with no relay 
+servers involved. Advanced features (Video Calling, File Transfer) may optionally 
+use a third-party TURN relay server when direct connection is not possible.
+
+- **Free Tier Relay**: Limited shared bandwidth (minimum lowest tier). No uptime guarantees.
+- **Custom TURN Server**: Users may configure their own private relay for unlimited access.
+- **Data Routing**: When a relay is used, your data passes through a third-party server. 
+  WebRTC's built-in DTLS/SRTP encryption ensures end-to-end security regardless of relay usage.
+
 Thank you for using Abyss Chat!

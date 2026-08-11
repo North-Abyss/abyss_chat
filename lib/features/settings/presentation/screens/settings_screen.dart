@@ -30,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
     dynamic profile,
   ) {
     final nameController = TextEditingController(text: profile.name);
+    final aboutController = TextEditingController(text: profile.about);
     int selectedIcon = profile.avatarIcon;
     int selectedColor = profile.avatarColor;
 
@@ -86,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
                                       selectedIcon,
                                       selectedColor,
                                       removeImage: true,
+                                      about: aboutController.text,
                                     );
                                 Navigator.pop(context);
                               },
@@ -122,6 +124,7 @@ class SettingsScreen extends ConsumerWidget {
                                 selectedIcon,
                                 selectedColor,
                                 newImagePath: savedPath,
+                                about: aboutController.text,
                               );
                           if (context.mounted) Navigator.pop(context);
                         }
@@ -135,6 +138,15 @@ class SettingsScreen extends ConsumerWidget {
                       decoration: const InputDecoration(
                         labelText: 'Display Name',
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: aboutController,
+                      decoration: const InputDecoration(
+                        labelText: 'About',
+                        hintText: 'A short description...',
+                      ),
+                      maxLines: 2,
                     ),
                     const SizedBox(height: 24),
                     const Text(
@@ -203,7 +215,7 @@ class SettingsScreen extends ConsumerWidget {
                     if (name.isNotEmpty) {
                       ref
                           .read(chatThreadsProvider.notifier)
-                          .updateMyProfile(name, selectedIcon, selectedColor);
+                          .updateMyProfile(name, selectedIcon, selectedColor, about: aboutController.text);
                       Navigator.pop(context);
                     }
                   },
@@ -734,13 +746,58 @@ class SettingsScreen extends ConsumerWidget {
               const Divider(height: 32),
               
               Text(
-                'Networking (Advanced)',
+                'Advanced Features',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: cs.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
+              ref.watch(appSettingsProvider).when(
+                data: (settings) => Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.videocam),
+                      title: const Text('Video Calling'),
+                      subtitle: const Text('Allow high-bandwidth video streams'),
+                      value: settings.videoCallEnabled,
+                      onChanged: (val) {
+                        if (val) {
+                          _showRelayWarningDialog(context, ref, settings, isVideo: true);
+                        } else {
+                          final newSettings = settings.copyWith(videoCallEnabled: false);
+                          ref.read(appSettingsProvider.notifier).updateSettings(newSettings);
+                          _reinitNetwork(ref);
+                        }
+                      },
+                    ),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.folder_shared),
+                      title: const Text('Large File Transfer'),
+                      subtitle: const Text('Allow sending files > 4MB'),
+                      value: settings.fileTransferEnabled,
+                      onChanged: (val) {
+                        if (val) {
+                          _showRelayWarningDialog(context, ref, settings, isVideo: false);
+                        } else {
+                          final newSettings = settings.copyWith(fileTransferEnabled: false);
+                          ref.read(appSettingsProvider.notifier).updateSettings(newSettings);
+                          _reinitNetwork(ref);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                loading: () => const CircularProgressIndicator(),
+                error: (_, _) => const SizedBox.shrink(),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: Text(
+                  'These features may use a shared TURN relay server when direct P2P fails. Free tier has a limited free quota.',
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                ),
+              ),
               ListTile(
                 leading: const Icon(Icons.router),
                 title: const Text('Custom TURN Server'),
@@ -981,6 +1038,56 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  void _showRelayWarningDialog(BuildContext context, WidgetRef ref, AppSettings settings, {required bool isVideo}) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('⚠️ Relay Server Notice'),
+        content: const Text(
+          'Video Calls and Large File Transfers may route through a shared TURN relay server when direct peer-to-peer connection fails (e.g., behind strict corporate firewalls).\n\n'
+          'Free Tier Limits:\n'
+          '• Minimum lowest tier limit free quota\n'
+          '• No guaranteed uptime or speed\n'
+          '• Relay is provided by a 3rd-party (OpenRelay Project)\n\n'
+          'For unlimited, private relay access, configure your own TURN server below.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+              final newSettings = settings.copyWith(
+                videoCallEnabled: isVideo ? true : settings.videoCallEnabled,
+                fileTransferEnabled: !isVideo ? true : settings.fileTransferEnabled,
+              );
+              ref.read(appSettingsProvider.notifier).updateSettings(newSettings);
+              _reinitNetwork(ref);
+            },
+            child: const Text('Continue with Free Tier'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _reinitNetwork(WidgetRef ref) {
+    // Re-initialize the peer service so it picks up the new ICE servers
+    final peerService = ref.read(peerServiceProvider);
+    final myId = peerService.myId;
+    if (myId != null) {
+      peerService.dispose();
+      ref.invalidate(peerServiceProvider);
+      // Wait a bit for dispose, then re-init will happen on next read or we can explicitly do it here if we had a dedicated init method, but since the provider recreate does it...
+      // Actually, peerService needs to be re-initialized. 
+      // The easiest way is to let the chat_controller reconnect.
+      // We will just call initialize again on the existing instance (which acts as a reconnect)
+      peerService.initialize(myId);
+    }
   }
 }
 

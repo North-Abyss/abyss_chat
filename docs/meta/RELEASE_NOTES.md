@@ -1,22 +1,26 @@
-# Abyss Chat v1.1.5 Release Notes
+# Abyss Chat v1.1.6 Release Notes
 
-We are thrilled to announce the release of **Abyss Chat v1.1.5**, bringing a massive overhaul to media viewing, powerful new in-chat search traversal, and crucial bug fixes for group calls!
+We are thrilled to announce the release of **Abyss Chat v1.1.6**, bringing a massive overhaul to user profiles, group management, markdown support, and network routing!
 
 ## 🌟 What's New & Improved
 
-### Immersive Media Experience
-- **Full-Screen Media Player:** Say goodbye to placeholders! You can now watch videos and listen to audio directly inside the full-screen `MediaViewerScreen`.
-- **Beautiful Audio Cards:** When listening to music in full screen, you'll be greeted by a stunning 5:4 ratio audio player card featuring a floating music note, playback controls, and duration tracking.
-- **Advanced Video Controls:** The full-screen video player now comes equipped with a comprehensive control bar including a volume slider, mute toggle, progress scrubber, and play/pause controls.
-- **Smart Carousel Icons:** The bottom media carousel in the viewer now intelligently displays intuitive icons (Video 🎥, Music 🎵, Document 📄) for non-image files instead of broken thumbnails.
+### UI & UX Polish
+- **Profile Bios:** You can now set a personal "About" description in your profile settings and view the descriptions of your contacts.
+- **Group Metadata:** Create and edit groups with custom descriptions, Emoji avatars, and beautiful background colors!
+- **Markdown Support:** Chat messages and Activity Notes now support full Markdown formatting (bold, italics, code blocks, lists). We've also added template insertion for quick notes.
+- **Welcome Guide:** A beautiful new "How it Works" screen for onboarding users to the decentralized P2P experience.
 
-### Search & Navigation
-- **Contextual Chat Search:** We've revamped the chat search! Instead of filtering your messages and losing context, the search bar now features up/down arrows that allow you to traverse and jump between matching messages directly within the chat history.
+### Network Routing & Privacy
+- **STUN-First Architecture:** Network routing strictly defaults to STUN-only P2P connectivity, removing the automatic third-party TURN fallback.
+- **Opt-In Advanced Features:** Video Calling and Large File Transfers (>4MB) require shared TURN servers and are now opt-in via Settings.
+- **Persistent Outbox:** Messages sent while offline are securely buffered and instantly re-dispatched when peers reconnect!
 
 ### Logic & Bug Fixes
-- **Accurate Group Call Banners:** Fixed a bug where Active Group Call banners would sometimes appear in P2P chats instead of the group chat they belonged to.
-- **Quick End Call:** You can now quickly hang up or cut a call using the new "End" button directly from the Active Call Banner in the chat list.
-- **Draw Match History:** When a mini-game ends in a draw, the result is now accurately saved to the chat history so you have a record of the attempt!
+- **Accurate Guessing Game:** The Guessing Game now normalizes spaces and case-insensitivity seamlessly!
+- **Smooth Navigation:** Replaced disruptive OS notifications for home screen refresh with a clean in-app `AbyssSnackBar`.
+- **Media Fallbacks:** Robust error handling for unsupported video/audio codecs to prevent infinite loading spinners on unsupported platforms.
+- **Smart Paste Integrity:** Fixed a critical bug where pasting plain text was swallowed by the media interceptor. You can now seamlessly paste both raw markdown/text and image files into the chat!
+- **Stability & Clean Logs:** Fixed unexpected null crashes during network drops and completely silenced annoying debug spam from the developer console.
 
 ---
 **Thank you for using Abyss Chat!** As always, your conversations remain completely decentralized, encrypted, and serverless.

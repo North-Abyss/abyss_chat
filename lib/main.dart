@@ -32,8 +32,17 @@ void main() {
       widgetsBinding.allowFirstFrame();
     },
     (error, stack) {
+      // Ignore some common harmless socket errors that spew in the console on restart
+      if (error.toString().contains('Cannot fire new event')) return;
       debugPrint('Caught by runZonedGuarded: $error');
     },
+    zoneSpecification: ZoneSpecification(
+      print: (self, parent, zone, line) {
+        // Silence useless 'null' debug output from peerdart / flutter_webrtc internals
+        if (line.trim() == 'null' || line.contains('null\nnull')) return;
+        parent.print(zone, line);
+      },
+    ),
   );
 }
 

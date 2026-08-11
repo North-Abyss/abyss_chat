@@ -234,6 +234,8 @@ class LocalWebrtcService {
     final customUrl = prefs.getString('customTurnUrl');
     final customUser = prefs.getString('customTurnUsername');
     final customPass = prefs.getString('customTurnPassword');
+    final bool useTurnRelay = (prefs.getBool('videoCallEnabled') ?? false) ||
+        (prefs.getBool('fileTransferEnabled') ?? false);
 
     final List<Map<String, dynamic>> iceServersList = [
       // Tier 1: Google STUN (fastest, most reliable, direct P2P)
@@ -264,15 +266,17 @@ class LocalWebrtcService {
     }
 
     // Tier 3: OpenRelayProject TURN (free relay for strict NATs)
-    iceServersList.add({
-      'urls': [
-        'turn:openrelay.metered.ca:80',
-        'turn:openrelay.metered.ca:443',
-        'turn:openrelay.metered.ca:443?transport=tcp',
-      ],
-      'username': 'openrelayproject',
-      'credential': 'openrelayproject',
-    });
+    if (useTurnRelay) {
+      iceServersList.add({
+        'urls': [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+        ],
+        'username': 'openrelayproject',
+        'credential': 'openrelayproject',
+      });
+    }
 
     final pc = await createPeerConnection({
       'iceServers': iceServersList,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class WelcomeGuideScreen extends StatelessWidget {
   const WelcomeGuideScreen({super.key});
@@ -94,6 +95,90 @@ class WelcomeGuideScreen extends StatelessWidget {
               'Activity Launcher',
               'The floating vortex button at the bottom of the chat lets you send files, start video calls, or play games.',
             ),
+            _buildIconRow(
+              context,
+              Icons.text_format,
+              'Markdown Support',
+              'Chat messages and the Notes scratchpad support Markdown formatting. '
+              'Use **bold**, *italic*, `code`, and more to style your text.',
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'What is Markdown?',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Markdown is a lightweight way to format text. Instead of using complex '
+              'menus to make text bold or italic, you simply type symbols around your text. '
+              'Abyss Chat automatically converts these symbols into beautifully formatted text '
+              'in both your Chats and your Activity Scratchpad.',
+              style: TextStyle(fontSize: 16, height: 1.5),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('**Bold**: `**text**`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('*Italic*: `*text*`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('~Strikethrough~: `~text~`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('Code: `` `code` ``', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('Blockquote: `> text`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('Headings: `# H1`, `## H2`, `### H3`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('Bullet Lists: `- item` or `* item`', style: TextStyle(fontSize: 15)),
+                  SizedBox(height: 8),
+                  Text('Number Lists: `1. item`', style: TextStyle(fontSize: 15)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.copy),
+                label: const Text('Copy Markdown Template'),
+                onPressed: () {
+                  Clipboard.setData(const ClipboardData(text: '''# Markdown Template
+This is a template to help you test markdown formatting!
+
+**Bold Text**, *Italic Text*, and ~Strikethrough~
+
+> A beautiful blockquote to emphasize something important.
+
+- Bullet 1
+- Bullet 2
+
+`Inline Code`
+
+```
+// Code Block
+print('Hello World');
+```
+'''));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Markdown Template copied to clipboard!')),
+                  );
+                },
+              ),
+            ),
             const SizedBox(height: 24),
             Text(
               'Relay Limits & Networking',
@@ -103,11 +188,13 @@ class WelcomeGuideScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Sometimes, highly restrictive corporate firewalls prevent direct P2P connections. '
-              'When this happens, Abyss Chat automatically falls back to a 3rd-party Open Relay (TURN) server '
-              'which provides 50GB of free data per month.\n\n'
-              'If you are a power user transferring massive files, you can configure your own private Custom TURN server '
-              'in the Settings menu > Advanced Networking!',
+              'Abyss Chat uses STUN technology for fast, direct peer-to-peer connections. '
+              'Text messaging, typing indicators, and voice messages work instantly through STUN '
+              'with no limits.\n\n'
+              'Video Calling and Large File Transfer are advanced features that can be enabled in '
+              'Settings > Advanced Features. These features may use a shared TURN relay server '
+              'with a limited free quota (minimum lowest tier). For unlimited relay access, you can '
+              'configure your own private TURN server!',
               style: TextStyle(fontSize: 16, height: 1.5),
             ),
             const SizedBox(height: 32),

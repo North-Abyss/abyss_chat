@@ -98,6 +98,8 @@ class PeerDartService {
     final customUrl = prefs.getString('customTurnUrl');
     final customUser = prefs.getString('customTurnUsername');
     final customPass = prefs.getString('customTurnPassword');
+    final bool useTurnRelay = (prefs.getBool('videoCallEnabled') ?? false) ||
+        (prefs.getBool('fileTransferEnabled') ?? false);
 
     final List<Map<String, dynamic>> iceServersList = [
       // Tier 1: Google STUN (fastest, most reliable, direct P2P)
@@ -128,15 +130,17 @@ class PeerDartService {
     }
 
     // Tier 3: OpenRelayProject TURN (free relay for strict NATs)
-    iceServersList.add({
-      'urls': [
-        'turn:openrelay.metered.ca:80',
-        'turn:openrelay.metered.ca:443',
-        'turn:openrelay.metered.ca:443?transport=tcp',
-      ],
-      'username': 'openrelayproject',
-      'credential': 'openrelayproject',
-    });
+    if (useTurnRelay) {
+      iceServersList.add({
+        'urls': [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+        ],
+        'username': 'openrelayproject',
+        'credential': 'openrelayproject',
+      });
+    }
 
     final customConfig = {
       'iceServers': iceServersList,
@@ -207,7 +211,7 @@ class PeerDartService {
       }
     });
 
-    _peer!.on("disconnected").listen((_) {
+    _peer?.on("disconnected").listen((_) {
       if (_isDisposed) return;
       _isPeerOpen = false;
       _reconnectAttempts++;
@@ -218,7 +222,7 @@ class PeerDartService {
 
       Future.delayed(Duration(seconds: backoffSeconds), () {
         if (_isDisposed) return;
-        if (!_peer!.destroyed && _peer!.disconnected) {
+        if (_peer != null && !_peer!.destroyed && _peer!.disconnected) {
           _peer!.reconnect();
         }
       });
@@ -309,7 +313,7 @@ class PeerDartService {
           connectToPeer(peerId);
         });
       } else {
-        _peer!.reconnect();
+        _peer?.reconnect();
         Future.delayed(AppConstants.webrtcSignalingTimeout, () {
           connectToPeer(peerId);
         });
@@ -356,7 +360,9 @@ class PeerDartService {
       _pendingConnections.remove(peerId);
       debugPrint('❌ Peer connect exception: $e');
       if (e.toString().contains('disconnected')) {
-        _peer!.reconnect();
+        try {
+          _peer?.reconnect();
+        } catch (_) {}
         // Wait and retry
         Future.delayed(const Duration(milliseconds: 500), () {
           if (_peer != null && !_peer!.disconnected) {
@@ -632,7 +638,12 @@ class PeerDartService {
   MediaConnection? makeCall(String peerId, MediaStream stream) {
     if (_peer == null) return null;
     debugPrint('🎥 Initiating call to $peerId...');
-    return _peer!.call(peerId, stream);
+    try {
+      return _peer!.call(peerId, stream);
+    } catch (e) {
+      debugPrint('Error initiating call: $e');
+      return null;
+    }
   }
 
   void dispose() {

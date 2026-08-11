@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:abyss_chat/features/contacts/domain/models/user.dart';
 import 'package:abyss_chat/features/chat/domain/chat_controller.dart';
@@ -15,11 +18,31 @@ class CreateGroupScreen extends ConsumerStatefulWidget {
 
 class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _nameController = TextEditingController();
+  final _descController = TextEditingController();
+  final _emojiController = TextEditingController(text: '🚀');
   final List<User> _selectedMembers = [];
+  int _selectedColor = 0xFF6750A4;
+  String? _imagePath;
+
+  final List<int> _colors = [0xFF6750A4, 0xFFE91E63, 0xFF9C27B0, 0xFF3F51B5, 0xFF4CAF50, 0xFFFF9800, 0xFF795548, 0xFF607D8B];
+
+  Future<void> _pickImage() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      final picker = ImagePicker();
+      final xfile = await picker.pickImage(source: ImageSource.gallery);
+      if (xfile != null) setState(() => _imagePath = xfile.path);
+    } else {
+      final result = await FilePicker.pickFiles(type: FileType.image);
+      if (result != null) setState(() => _imagePath = result.files.single.path);
+    }
+  }
 
   void _createGroup() {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) return;
+    final groupName = _nameController.text.trim();
+    final groupDesc = _descController.text.trim();
+    final groupEmoji = _emojiController.text.trim().isNotEmpty ? _emojiController.text.trim() : '🚀';
+    
+    if (groupName.isEmpty) return;
 
     // Add myself to the group members
     final myId = ref.read(peerServiceProvider).myId ?? 'me';
@@ -39,7 +62,14 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       );
     }
 
-    ref.read(chatThreadsProvider.notifier).createGroup(name, allMembers);
+    ref.read(chatThreadsProvider.notifier).createGroup(
+      groupName,
+      allMembers,
+      description: groupDesc.isEmpty ? null : groupDesc,
+      emoji: groupEmoji,
+      color: _selectedColor,
+      imagePath: _imagePath,
+    );
     Navigator.pop(context);
   }
 
@@ -82,22 +112,81 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-                const CircleAvatar(
-                  radius: 28,
-                  backgroundColor: Colors.grey,
-                  child: Icon(Icons.camera_alt, color: Colors.white),
+                GestureDetector(
+                  onTap: _pickImage,
+                  child: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Color(_selectedColor),
+                    backgroundImage: _imagePath != null ? FileImage(File(_imagePath!)) : null,
+                    child: _imagePath == null 
+                        ? Text(_emojiController.text.isNotEmpty ? _emojiController.text[0] : '', style: const TextStyle(fontSize: 28)) 
+                        : null,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          hintText: 'Group Subject',
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      TextField(
+                        controller: _descController,
+                        decoration: const InputDecoration(
+                          hintText: 'Group Description (Optional)',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const Text('Group Emoji: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(width: 8),
+                Expanded(
                   child: TextField(
-                    controller: _nameController,
+                    controller: _emojiController,
                     decoration: const InputDecoration(
-                      hintText: 'Type group subject here...',
+                      hintText: 'Enter an emoji (e.g. 🚀)',
+                      counterText: '',
                     ),
+                    maxLength: 4,
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
               ],
+            ),
+          ),
+          SizedBox(
+            height: 40,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _colors.length,
+              itemBuilder: (context, index) {
+                final color = _colors[index];
+                return InkWell(
+                  onTap: () => setState(() => _selectedColor = color),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: Color(color),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _selectedColor == color ? Colors.white : Colors.transparent, width: 2),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           Container(

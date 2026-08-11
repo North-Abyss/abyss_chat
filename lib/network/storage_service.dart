@@ -15,6 +15,7 @@ class StorageService {
   static const String _contactsFile = 'contacts.abyss';
   static const String _callLogsFile = 'call_logs.abyss';
   static const String _blockedFile = 'blocked.abyss';
+  static const String _outboxFile = 'outbox.abyss';
 
   Future<String> _getAppDirPath() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -235,6 +236,23 @@ class StorageService {
     }
   }
 
+  Future<void> saveOutbox(List<Map<String, dynamic>> outbox) async {
+    final jsonStr = jsonEncode(outbox);
+    await _writeEncryptedFile(_outboxFile, jsonStr);
+  }
+
+  Future<List<Map<String, dynamic>>> loadOutbox() async {
+    final jsonStr = await _readEncryptedFile(_outboxFile);
+    if (jsonStr == null) return [];
+    try {
+      final List<dynamic> data = jsonDecode(jsonStr);
+      return data.cast<Map<String, dynamic>>();
+    } catch (e) {
+      debugPrint('Error parsing outbox: $e');
+      return [];
+    }
+  }
+
   // --- Media Files ---
   Future<String?> saveMediaFile(
     String messageId,
@@ -398,6 +416,7 @@ class StorageService {
     int avatarColor = 0xFF6750A4,
     String? profileImagePath,
     DateTime? profileUpdatedAt,
+    String? about,
   }) async {
     final prefs = await SharedPrefsHelper.instance;
     await prefs.setString('my_id', id);
@@ -420,6 +439,11 @@ class StorageService {
     } else {
       await prefs.remove('my_profile_updated_at');
     }
+    if (about != null) {
+      await prefs.setString('my_about', about);
+    } else {
+      await prefs.remove('my_about');
+    }
   }
 
   Future<Map<String, dynamic>?> loadUserProfile() async {
@@ -434,6 +458,7 @@ class StorageService {
     final updatedAt = updatedAtStr != null
         ? DateTime.tryParse(updatedAtStr)
         : null;
+    final about = prefs.getString('my_about');
 
     if (id != null && name != null) {
       if (id.startsWith('#')) {
@@ -446,6 +471,7 @@ class StorageService {
           avatarColor: color,
           profileImagePath: imagePath,
           profileUpdatedAt: updatedAt,
+          about: about,
         );
       }
       return {
@@ -456,6 +482,7 @@ class StorageService {
         'avatarColor': color,
         'profileImagePath': imagePath,
         'profileUpdatedAt': updatedAt,
+        'about': about,
       };
     }
     return null;

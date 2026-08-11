@@ -9,6 +9,9 @@ class ChatThread {
   final bool isGroup;
   final String? groupName;
   final String? groupImagePath;
+  final String? groupDescription;
+  final String? groupEmoji;
+  final int? groupColor;
   final List<User>
   members; // For groups, this contains all members. For 1:1, this might just be the peer.
   final int unreadCount;
@@ -20,6 +23,9 @@ class ChatThread {
     this.isGroup = false,
     this.groupName,
     this.groupImagePath,
+    this.groupDescription,
+    this.groupEmoji,
+    this.groupColor,
     this.members = const [],
     this.unreadCount = 0,
   });
@@ -31,6 +37,9 @@ class ChatThread {
     bool? isGroup,
     String? groupName,
     String? groupImagePath,
+    String? groupDescription,
+    String? groupEmoji,
+    int? groupColor,
     List<User>? members,
     int? unreadCount,
   }) {
@@ -41,6 +50,9 @@ class ChatThread {
       isGroup: isGroup ?? this.isGroup,
       groupName: groupName ?? this.groupName,
       groupImagePath: groupImagePath ?? this.groupImagePath,
+      groupDescription: groupDescription ?? this.groupDescription,
+      groupEmoji: groupEmoji ?? this.groupEmoji,
+      groupColor: groupColor ?? this.groupColor,
       members: members ?? this.members,
       unreadCount: unreadCount ?? this.unreadCount,
     );
@@ -56,6 +68,9 @@ class ChatThread {
       isGroup: json['isGroup'] ?? false,
       groupName: json['groupName'],
       groupImagePath: json['groupImagePath'],
+      groupDescription: json['groupDescription'],
+      groupEmoji: json['groupEmoji'],
+      groupColor: json['groupColor'],
       members: json['members'] != null
           ? (json['members'] as List).map((u) => User.fromJson(u)).toList()
           : [],
@@ -71,6 +86,9 @@ class ChatThread {
       'isGroup': isGroup,
       'groupName': groupName,
       'groupImagePath': groupImagePath,
+      'groupDescription': groupDescription,
+      'groupEmoji': groupEmoji,
+      'groupColor': groupColor,
       'members': members.map((m) => m.toJson()).toList(),
       'unreadCount': unreadCount,
     };

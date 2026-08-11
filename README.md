@@ -1,4 +1,4 @@
-# Abyss Chat (v1.1.5)
+# Abyss Chat (v1.1.6)
 
 A modern, cross-platform Flutter application serving as a P2P WhatsApp-style clone. It uses WebRTC and local network discovery (mDNS) to connect peers without a central server. Built for all platforms simultaneously.
 

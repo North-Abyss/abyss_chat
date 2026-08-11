@@ -36,6 +36,7 @@ class CallSession {
   final Duration? currentDuration;
   final bool isGroup;
   final String? threadId;
+  final bool isIncoming;
 
   CallSession({
     required this.peers,
@@ -45,6 +46,7 @@ class CallSession {
     this.currentDuration,
     this.isGroup = false,
     this.threadId,
+    this.isIncoming = false,
   });
 
   CallSession copyWith({
@@ -55,6 +57,7 @@ class CallSession {
     Duration? currentDuration,
     bool? isGroup,
     String? threadId,
+    bool? isIncoming,
   }) {
     return CallSession(
       peers: peers ?? this.peers,
@@ -64,6 +67,7 @@ class CallSession {
       currentDuration: currentDuration ?? this.currentDuration,
       isGroup: isGroup ?? this.isGroup,
       threadId: threadId ?? this.threadId,
+      isIncoming: isIncoming ?? this.isIncoming,
     );
   }
 }
@@ -189,6 +193,7 @@ class CallNotifier extends Notifier<CallSession?> {
       state: CallState.ringing,
       isGroup: isGroup,
       threadId: threadId,
+      isIncoming: false,
     );
 
     try {
@@ -394,6 +399,11 @@ class CallNotifier extends Notifier<CallSession?> {
       // GLARE: We're already in a call. Check if it's with this same peer.
       if (state!.state == CallState.ringing &&
           state!.peers.any((p) => p.id == peerId)) {
+        if (state!.isIncoming) {
+          debugPrint('📥 Duplicate call_request received from $peerId. Ignoring.');
+          return;
+        }
+        
         // Both tried to call each other simultaneously.
         // Deterministic tie-break: lower ID is the caller, higher ID becomes callee.
         final myPeerId = ref.read(chatThreadsProvider.notifier).myId ?? '';
@@ -437,6 +447,7 @@ class CallNotifier extends Notifier<CallSession?> {
       state: CallState.ringing,
       isGroup: isGroup,
       threadId: threadId,
+      isIncoming: true,
     );
 
     if (!isGroup) {

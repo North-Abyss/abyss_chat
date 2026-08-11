@@ -155,6 +155,10 @@ class GameController extends Notifier<GameState?> {
     }
   }
 
+  String _normalize(String s) {
+    return s.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
   // Guessing Game
   void checkGuess(String guess, String playerId) {
     if (state == null || state!.type != GameType.guessing || state!.isFinished) {
@@ -165,7 +169,7 @@ class GameController extends Notifier<GameState?> {
     if (state!.hostId != myId) return; // Only host checks guesses
 
     if (state!.answer != null &&
-        state!.answer!.toLowerCase() == guess.toLowerCase().trim()) {
+        _normalize(state!.answer!) == _normalize(guess)) {
       state = state!.copyWith(isFinished: true, winnerId: playerId);
       _broadcastGameState();
       

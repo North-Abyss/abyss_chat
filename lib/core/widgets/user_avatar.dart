@@ -5,8 +5,9 @@ import 'package:abyss_chat/features/contacts/domain/models/user.dart';
 class UserAvatar extends StatelessWidget {
   final User user;
   final double radius;
+  final String? overrideEmoji;
 
-  const UserAvatar({super.key, required this.user, this.radius = 20});
+  const UserAvatar({super.key, required this.user, this.radius = 20, this.overrideEmoji});
 
   IconData _getIconData(int codePoint) {
     const icons = [
@@ -48,11 +49,13 @@ class UserAvatar extends StatelessWidget {
                 : null,
           ),
           child: imageProvider == null
-              ? Icon(
-                  _getIconData(user.avatarIcon),
-                  color: Colors.white,
-                  size: radius * 1.2,
-                )
+              ? (overrideEmoji != null
+                  ? Center(child: Text(overrideEmoji!, style: TextStyle(fontSize: radius * 1.2)))
+                  : Icon(
+                      _getIconData(user.avatarIcon),
+                      color: Colors.white,
+                      size: radius * 1.2,
+                    ))
               : null,
         ),
         if (user.isOnline)

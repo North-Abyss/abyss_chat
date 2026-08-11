@@ -15,6 +15,8 @@ class AppSettings {
   final String? customTurnUrl;
   final String? customTurnUsername;
   final String? customTurnPassword;
+  final bool videoCallEnabled;
+  final bool fileTransferEnabled;
   final bool hasSeenWelcomeGuide;
 
   AppSettings({
@@ -26,6 +28,8 @@ class AppSettings {
     this.customTurnUrl,
     this.customTurnUsername,
     this.customTurnPassword,
+    this.videoCallEnabled = false,
+    this.fileTransferEnabled = false,
     this.hasSeenWelcomeGuide = false,
   });
 
@@ -38,6 +42,8 @@ class AppSettings {
     String? customTurnUrl,
     String? customTurnUsername,
     String? customTurnPassword,
+    bool? videoCallEnabled,
+    bool? fileTransferEnabled,
     bool? hasSeenWelcomeGuide,
   }) {
     return AppSettings(
@@ -53,6 +59,8 @@ class AppSettings {
       customTurnUrl: customTurnUrl ?? this.customTurnUrl,
       customTurnUsername: customTurnUsername ?? this.customTurnUsername,
       customTurnPassword: customTurnPassword ?? this.customTurnPassword,
+      videoCallEnabled: videoCallEnabled ?? this.videoCallEnabled,
+      fileTransferEnabled: fileTransferEnabled ?? this.fileTransferEnabled,
       hasSeenWelcomeGuide: hasSeenWelcomeGuide ?? this.hasSeenWelcomeGuide,
     );
   }
@@ -76,6 +84,8 @@ class AppSettingsNotifier extends AsyncNotifier<AppSettings> {
       customTurnUrl: prefs.getString('customTurnUrl'),
       customTurnUsername: prefs.getString('customTurnUsername'),
       customTurnPassword: prefs.getString('customTurnPassword'),
+      videoCallEnabled: prefs.getBool('videoCallEnabled') ?? false,
+      fileTransferEnabled: prefs.getBool('fileTransferEnabled') ?? false,
       hasSeenWelcomeGuide: prefs.getBool('hasSeenWelcomeGuide') ?? false,
     );
   }
@@ -117,6 +127,8 @@ class AppSettingsNotifier extends AsyncNotifier<AppSettings> {
     } else {
       await prefs.remove('customTurnPassword');
     }
+    await prefs.setBool('videoCallEnabled', newSettings.videoCallEnabled);
+    await prefs.setBool('fileTransferEnabled', newSettings.fileTransferEnabled);
     await prefs.setBool('hasSeenWelcomeGuide', newSettings.hasSeenWelcomeGuide);
     state = AsyncData(newSettings);
   }
