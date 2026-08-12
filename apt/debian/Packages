@@ -1,14 +1,14 @@
 Package: abyss-chat
 Architecture: amd64
-Version: 1.1.5
+Version: 1.1.6
 Priority: optional
 Section: base
 Maintainer: Abyss Chat Developer
 Filename: pool/main/abyss-chat-linux-x64.deb
-Size: 19603278
-MD5sum: b0df2711bf2a06333d7367016a567b4b
-SHA1: 26616e2353e00503bca74284f1cb2269f298a95b
-SHA256: dde65e27189eff229d57240e43e688311fa8d2d821faa47c714a39739c9ce916
-SHA512: 5f635b0e3001f8100cd48d7c50756acb50543af34da7c52140ddb0bfccfd47c4164835ae24cfdb9ffbdec10f531174bee64a56e95b30afcf68e6f71f6a9fcc2a
+Size: 19602856
+MD5sum: 5902aa69c468a66e34816a101dde96e1
+SHA1: 812dadbb8efc4190f3f853bfbdac7e1d33569d66
+SHA256: c5fc70d1f1d2fd146475c859c1824ae360a70380c083931c9ad447e701a6b6f6
+SHA512: 27650f46aee805642f99107d22cf3b81bd366cff10d70db04046215d2d55f9227bade869b81e6c05d3ae14e5a9361b6786c7d0b726ea90527288cb3d9f4a9348
 Description: Abyss Chat - A secure P2P chat application.
 
