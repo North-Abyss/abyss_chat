@@ -21,6 +21,7 @@ We are thrilled to announce the release of **Abyss Chat v1.1.6**, bringing a mas
 - **Media Fallbacks:** Robust error handling for unsupported video/audio codecs to prevent infinite loading spinners on unsupported platforms.
 - **Smart Paste Integrity:** Fixed a critical bug where pasting plain text was swallowed by the media interceptor. You can now seamlessly paste both raw markdown/text and image files into the chat!
 - **Stability & Clean Logs:** Fixed unexpected null crashes during network drops and completely silenced annoying debug spam from the developer console.
+- **CI & Dependencies:** Cleaned up internal packages (swapped discontinued `flutter_markdown`), updated core dependencies, and resolved Node.js deprecation warnings in the cloud build pipelines.
 
 ---
 **Thank you for using Abyss Chat!** As always, your conversations remain completely decentralized, encrypted, and serverless.

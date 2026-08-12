@@ -145,6 +145,8 @@ Houses reusable utilities, UI elements, and constants that are shared across mul
 - [x] Full-Screen Immersive Media Viewer with Video Controls & 5:4 Audio Cards
 - [x] Contextual Chat Search with Scrollable Positioned Navigation
 - [x] In-Chat Mini-Game History Tracking (Wins, Losses, Draws)
+- [x] Play Store Assets Guidelines Documented
+- [x] Cloud CI/CD Node.js 20 Deprecation Fixes
 
 ---
 

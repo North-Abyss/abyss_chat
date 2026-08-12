@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v3
+      - uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
@@ -46,9 +46,9 @@ jobs:
           mv build/app/outputs/flutter-apk/app-x86_64-release.apk build/app/outputs/flutter-apk/abyss-chat-x86_64.apk
 
       - name: Upload APKs to GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          body_path: docs/RELEASE_NOTES.md
+          body_path: docs/meta/RELEASE_NOTES.md
           files: |
             build/app/outputs/flutter-apk/abyss-chat-universal.apk
             build/app/outputs/flutter-apk/abyss-chat-armeabi-v7a.apk
@@ -110,9 +110,9 @@ jobs:
           iscc installer.iss
 
       - name: Upload Windows Assets to GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          body_path: docs/RELEASE_NOTES.md
+          body_path: docs/meta/RELEASE_NOTES.md
           files: |
             Output/AbyssChat-Windows-Setup.exe
             abyss-chat-windows-portable.zip
@@ -216,9 +216,9 @@ jobs:
           sudo alien -r -c abyss-chat-linux-x64.deb
 
       - name: Upload Linux Assets to GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
-          body_path: docs/RELEASE_NOTES.md
+          body_path: docs/meta/RELEASE_NOTES.md
           files: |
             abyss-chat-linux-x64.deb
             *.rpm
