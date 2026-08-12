@@ -74,6 +74,21 @@ if [[ "$trigger_release" == "y" || "$trigger_release" == "Y" ]]; then
         
         if [[ "$replace_tag" == "y" || "$replace_tag" == "Y" ]]; then
             echo -e "${YELLOW}Deleting old tag '$version_tag'...${NC}"
+            
+            # Clean up duplicate GitHub releases/drafts but keep the latest one as backup
+            if command -v gh &> /dev/null; then
+                release_ids=$(gh api repos/:owner/:repo/releases --jq '.[] | select(.tag_name == "'"$version_tag"'") | .id' 2>/dev/null | sort -nr || true)
+                if [[ -n "$release_ids" ]]; then
+                    mapfile -t ids_array <<< "$release_ids"
+                    if [ ${#ids_array[@]} -ge 2 ]; then
+                        echo -e "${YELLOW}Keeping latest release backup and deleting older duplicates...${NC}"
+                        for (( i=1; i<${#ids_array[@]}; i++ )); do
+                            gh api -X DELETE repos/:owner/:repo/releases/${ids_array[$i]} 2>/dev/null || true
+                        done
+                    fi
+                fi
+            fi
+            
             git tag -d "$version_tag" 2>/dev/null || true
             git push origin --delete "$version_tag" 2>/dev/null || true
         else
