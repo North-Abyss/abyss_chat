@@ -5,6 +5,7 @@ Welcome to the documentation for Abyss Chat! To make finding what you need easie
 ## 🏛️ [Architecture](docs/architecture/)
 Contains technical explanations of how the app works under the hood. Perfect for developers, contributors, and curious users.
 
+- [src/ARCHITECTURE.md](../src/ARCHITECTURE.md): Flutter Feature-First architecture, repository tree, and PT governance rules.
 - [EXPLANATION.md](docs/architecture/EXPLANATION.md): The core Q&A Interview Guide & Architecture Diagram.
 - [Data Storage](docs/architecture/data_storage.md): Explanation of local SQLite storage and AES encryption.
 - [Local Signaling](docs/architecture/local_signaling_architecture.md): How mDNS and TCP Socket logic work for offline LAN messaging.

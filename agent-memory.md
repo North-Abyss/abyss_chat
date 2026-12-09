@@ -30,18 +30,20 @@ Abyss Chat uses a clean, **Feature-First Architecture** pattern centered around 
 
 ```text
 abyss_chat/
-├── lib/
-│   ├── main.dart             ← Application entry point
-│   ├── app/                  ← Root responsive layouts & global providers
-│   ├── core/                 ← App-wide constants, themes, & shared widgets
-│   ├── features/             ← Feature modules (auth, calling, chat, contacts, groups, qr, settings)
-│   └── network/              ← Infrastructure services (WebRTC, LAN, Storage, Crypto)
-├── docs/                     ← Documentation and architecture deep dives
-│   ├── architecture/         ← Technical deep-dives and network diagrams
-│   ├── guides/               ← End-user manuals (e.g., how_it_works.md)
-│   ├── meta/                 ← Project roadmaps, changelogs, assets guides, and privacy policies
-│   └── README.md             ← Central index linking everything
+├── src/                      ← Complete Flutter project (pubspec.yaml, lib/, test/, assets/, android/, ios/, web/, linux/, macos/, windows/)
+│   ├── ARCHITECTURE.md       ← Abyss Chat architecture & folder tree
+│   └── lib/
+│       ├── main.dart         ← Application entry point
+│       ├── app/              ← Root responsive layouts & global providers
+│       ├── core/             ← App-wide constants, themes, utils, & shared widgets
+│       ├── features/         ← Feature modules (activity, auth, calling, chat, contacts, games, groups, qr, settings)
+│       └── network/          ← Infrastructure services (WebRTC, LAN, Storage, Crypto)
+├── scripts/                  ← dev/ (PT auditors, log archiver) & release/ (build_aab.sh, git-release.sh)
+├── docs/                     ← Documentation, architecture deep dives, & rolling logs/
+├── releases/                 ← Built Android App Bundles (.aab)
+├── workspace/                ← Git-ignored scratchpad (archive/, audit/, tmp/)
 ├── agent-memory.md           ← Persistent AI context tracking
+├── log.md                    ← Rolling engineering session log
 ├── PRIVACY.md                ← Quick Privacy & Legal Overview (linked from app). 
 └── README.md                 ← Project setup and overview
 ```
@@ -147,6 +149,7 @@ Houses reusable utilities, UI elements, and constants that are shared across mul
 - [x] In-Chat Mini-Game History Tracking (Wins, Losses, Draws)
 - [x] Play Store Assets Guidelines Documented
 - [x] Cloud CI/CD Node.js 20 Deprecation Fixes
+- [x] PT v1.6.0 Lean Flutter Governance & 16 KB Android Page Size Compliance (`1.1.6+2026120901`)
 
 ---
 
