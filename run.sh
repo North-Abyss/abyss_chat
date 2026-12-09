@@ -39,6 +39,8 @@ show_help() {
     echo "  --prod            Start in production mode"
     echo "  --build           Build production assets or binaries"
     echo "  --aab             Check RAM/CPU headroom & build release Android AAB"
+    echo "  --release         Build & publish GitHub Release assets (combined release flow)"
+    echo "  --serve           Build (if needed) & serve Web release locally with low overhead"
     echo "  --test            Run automated tests"
     echo "  --only <target>   Scope --test to one test file/module (saves tokens)"
     echo "  -q, --quiet       Compact test output (suppresses noisy banners/passes)"
@@ -72,6 +74,8 @@ while [[ "$#" -gt 0 ]]; do
         --prod) MODE="prod"; shift ;;
         --build) MODE="build"; shift ;;
         --aab) MODE="aab"; shift ;;
+        --release) MODE="release"; shift ;;
+        --serve|--web-serve) MODE="serve"; shift ;;
         --test) MODE="test"; shift ;;
         --only|--filter) if [[ -n "${2:-}" && ! "$2" =~ ^- ]]; then TEST_ONLY="$2"; shift 2; else echo -e "${RED}Error: --only requires a test path/target.${NC}"; exit 1; fi ;;
         -q|--quiet) TEST_QUIET=true; shift ;;
@@ -284,7 +288,41 @@ detect_and_run() {
             aab)
                 echo -e "${BLUE}Checking system headroom before AAB build...${NC}"
                 free -h && nproc
-                ./scripts/release/build_aab.sh
+                local version_full version build
+                version_full=$(grep '^version:' "$flutter_dir/pubspec.yaml" | awk '{print $2}')
+                version=$(echo "$version_full" | cut -d '+' -f 1)
+                build=$(echo "$version_full" | cut -d '+' -f 2)
+                echo -e "${GREEN}Building App Bundle for Abyss Chat v${version} (Build ${build})...${NC}"
+                (cd "$flutter_dir" && flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info)
+                mkdir -p "$PROJECT_ROOT/releases"
+                cp "$flutter_dir/build/app/outputs/bundle/release/app-release.aab" "$PROJECT_ROOT/releases/Abyss-Chat-v${version}-${build}.aab"
+                echo -e "${GREEN}✅ App Bundle ready: releases/Abyss-Chat-v${version}-${build}.aab${NC}"
+                ;;
+            release)
+                echo -e "${BLUE}Checking system headroom before release build...${NC}"
+                free -h && nproc
+                local tag msg
+                read -r -p "Enter version tag (e.g., v1.1.7): " tag
+                read -r -p "Enter release message: " msg
+                (cd "$flutter_dir" && flutter build apk --release --no-tree-shake-icons && flutter build linux --release --no-tree-shake-icons && flutter build web --release --no-tree-shake-icons)
+                git add .
+                git commit -m "chore: release $tag" || true
+                git tag -a "$tag" -m "$msg"
+                git push origin HEAD --tags
+                if command -v gh >/dev/null 2>&1; then
+                    gh release create "$tag" --title "Abyss Chat $tag" --notes "$msg" --repo North-Abyss/abyss_chat || true
+                    [[ -f "$flutter_dir/build/app/outputs/flutter-apk/app-release.apk" ]] && gh release upload "$tag" "$flutter_dir/build/app/outputs/flutter-apk/app-release.apk" --repo North-Abyss/abyss_chat --clobber
+                fi
+                echo -e "${GREEN}✅ Release $tag complete!${NC}"
+                ;;
+            serve)
+                local serve_port="${PORT:-8080}"
+                if [[ ! -d "$flutter_dir/build/web" ]]; then
+                    echo -e "${BLUE}No web build found; building release web bundle...${NC}"
+                    (cd "$flutter_dir" && flutter build web --release --no-tree-shake-icons)
+                fi
+                echo -e "${GREEN}Serving Abyss Chat Web on http://127.0.0.1:${serve_port} (low-overhead static server)...${NC}"
+                python3 -m http.server "$serve_port" --bind 127.0.0.1 --directory "$flutter_dir/build/web"
                 ;;
             test)
                 (cd "$flutter_dir" && flutter test)
