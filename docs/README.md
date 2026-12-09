@@ -24,3 +24,10 @@ Contains project planning, versions, and legal documentation.
 - [Next Plan](docs/meta/NextPlan.md): The project roadmap and future plans.
 - [Dependencies](docs/meta/dependencies.md): Core third-party packages used in the project.
 - [Privacy Policy (Legacy)](docs/meta/PRIVACY.md): The original extended privacy and terms of use document.
+
+## ⚡ One-Line Install & Release Download
+
+- **APT Install / Update (Debian/Ubuntu):**
+  `curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash`
+- **Download Latest Release (`android`, `linux`, `windows`, `deb`, `rpm`):**
+  `curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash -s -- --download android`

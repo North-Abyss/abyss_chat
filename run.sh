@@ -286,14 +286,28 @@ detect_and_run() {
                 (cd "$flutter_dir" && (flutter build web --release || flutter build apk --release))
                 ;;
             aab)
-                echo -e "${BLUE}Checking system headroom before AAB build...${NC}"
+                echo -e "${BLUE}Checking system headroom before AAB build (80% CPU/RAM cap)...${NC}"
                 free -h && nproc
-                local version_full version build
+                local version_full version build cores cpu_quota mem_total_kb mem_high_mb mem_max_mb
                 version_full=$(grep '^version:' "$flutter_dir/pubspec.yaml" | awk '{print $2}')
                 version=$(echo "$version_full" | cut -d '+' -f 1)
                 build=$(echo "$version_full" | cut -d '+' -f 2)
-                echo -e "${GREEN}Building App Bundle for Abyss Chat v${version} (Build ${build})...${NC}"
-                (cd "$flutter_dir" && flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info)
+                cores=$(nproc)
+                cpu_quota=$(( cores * 80 ))
+                mem_total_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+                mem_high_mb=$(( (mem_total_kb * 70 / 100) / 1024 ))
+                mem_max_mb=$(( (mem_total_kb * 80 / 100) / 1024 ))
+                echo -e "${GREEN}Building App Bundle for Abyss Chat v${version} (Build ${build}) [CPUQuota=${cpu_quota}%, MemoryMax=${mem_max_mb}M]...${NC}"
+                if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope true >/dev/null 2>&1; then
+                    systemd-run --user --scope \
+                        -p "CPUQuota=${cpu_quota}%" \
+                        -p "MemoryHigh=${mem_high_mb}M" \
+                        -p "MemoryMax=${mem_max_mb}M" \
+                        nice -n 10 ionice -c 2 -n 7 \
+                        bash -c "cd '$flutter_dir' && flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info"
+                else
+                    nice -n 10 bash -c "cd '$flutter_dir' && flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info"
+                fi
                 mkdir -p "$PROJECT_ROOT/releases"
                 cp "$flutter_dir/build/app/outputs/bundle/release/app-release.aab" "$PROJECT_ROOT/releases/Abyss-Chat-v${version}-${build}.aab"
                 echo -e "${GREEN}✅ App Bundle ready: releases/Abyss-Chat-v${version}-${build}.aab${NC}"

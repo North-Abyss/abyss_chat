@@ -78,30 +78,46 @@ Abyss Chat follows a clean architecture pattern with a clear separation of conce
 
 The app follows a **Feature-First Architecture** divided into:
 
-- **`lib/core/`**: App-wide constants, theming, and shared widgets.
-- **`lib/features/`**: The main business logic grouped by domain (e.g., `chat`, `calling`, `contacts`, `auth`). Each feature contains its own `data`, `domain`, and `presentation` layers.
-- **`lib/network/`**: Cross-cutting infrastructure services including WebRTC handshakes, mDNS discovery, and encrypted local storage.
-- **`lib/app/`**: High-level app initialization and responsive layout wrappers.
+- **`src/lib/core/`**: App-wide constants, theming, and shared widgets.
+- **`src/lib/features/`**: The main business logic grouped by domain (e.g., `chat`, `calling`, `contacts`, `auth`). Each feature contains its own `data`, `domain`, and `presentation` layers.
+- **`src/lib/network/`**: Cross-cutting infrastructure services including WebRTC handshakes, mDNS discovery, and encrypted local storage.
+- **`src/lib/app/`**: High-level app initialization and responsive layout wrappers.
 
 ## 🚀 Getting Started
 
-To run this project locally, ensure you have Flutter installed.
+To run this project locally, ensure you have Flutter installed (see [src/ARCHITECTURE.md](src/ARCHITECTURE.md) for the full folder tree).
 
 1. Clone the repository.
-2. Run `flutter pub get` to install dependencies.
-3. Use `flutter run` to launch on your connected device or emulator.
-4. For Linux specifically, ensure the necessary dependencies for `flutter_webrtc` are present on your system.
+2. Run `./run.sh --dev` (or `cd src && flutter pub get && flutter run`).
+3. Run tests and governance audits: `./run.sh --test && ./run.sh --audit`.
+4. Serve the Web release locally with low overhead: `./run.sh --serve --port 8080`.
+5. Build a 16 KB-compliant release Android App Bundle (capped at 80% CPU/RAM): `./run.sh --aab`.
+6. For Linux specifically, ensure the necessary dependencies for `flutter_webrtc` are present on your system.
 
 ## 📦 Installation
 
-You can download the pre-compiled packages for your platform from the [GitHub Releases](https://github.com/North-Abyss/abyss_chat/releases/latest) page.
+You can download the pre-compiled packages for your platform from the [GitHub Releases](https://github.com/North-Abyss/abyss_chat/releases/latest) page, or use our one-line `curl` installer/updater below.
+
+### One-Line `curl` Install, Update & Download
+
+**Linux (APT — auto-installs & updates `abyss-chat`):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash
+```
+
+**Download latest release for any platform (`android`, `linux`, `windows`, `deb`, `rpm`):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash -s -- --download android
+curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash -s -- --download linux
+curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash -s -- --download windows
+```
 
 ### Linux (Debian / Ubuntu / Mint)
 We provide an official, auto-updating APT repository so you can easily install and upgrade the app.
 
-Run the following command in your terminal to set it up:
+Run the following command in your terminal to set it up and install/update:
 ```bash
-curl -sSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/install-apt.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/North-Abyss/abyss_chat/main/scripts/dev/install.sh | bash -s -- --apt
 ```
 
 Alternatively, download the `.deb` file from the latest release and install it manually:

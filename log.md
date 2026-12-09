@@ -7,13 +7,6 @@
 
 ## Recent Sessions
 
-## [2026-12-09 20:59] PT v1.6.0 Integration & 16 KB Memory Page Size Compliance
-
-- **Goal:** Integrate lean PT v1.6.0 governance tailored to Flutter and fix the Google Play 16 KB memory page size policy violation.
-- **Changes:** Integrated `AGENTS.md`, `CLAUDE.md`/`GEMINI.md` symlinks, `log.md`, `VERSION`, `.pt-profile` (`app`), `run.sh`, `update-template.sh`, `.agents/`, `scripts/dev/` (adapted `verify_template.py` for Flutter `lib/`/`test/`/`android/`), `config/environments/.env.example`, and `workspace/`; replaced `super_clipboard` Web paste with `package:web` (`lib/core/utils/web_paste_helper*.dart`) to drop 4 KB-aligned `libirondash_engine_context_native.so`; pinned `ndkVersion = "28.2.13676358"`, set `useLegacyPackaging = false`, patched `DesktopDropPlugin` reflection in `android/app/build.gradle.kts`, tuned `android/gradle.properties` (`-Xmx3G`, `workers.max=2`), added `set -e` to `build_aab.sh`, and bumped `pubspec.yaml` to `1.1.6+2026120901`.
-- **Why:** Eliminates the only 4 KB-aligned `.so` in the AAB without requiring Rust cross-compilation, keeps PT lightweight for Flutter, and prevents swap thrashing during Gradle builds.
-- **Verified:** `./run.sh --audit` passed, `flutter analyze` passed (0 issues on modified Dart files), `./build_aab.sh` built `releases/Abyss-Chat-v1.1.6-2026120901.aab` (95.0 MB), and 16/16 64-bit `.so` files in `arm64-v8a` and `x86_64` verified `>= 16384` ELF alignment (0 failures).
-
 ## [2026-12-09 21:14] `src/` Reorganization, Root Cleanup & `flutter` PT Profile
 
 - **Goal:** Organize all Flutter Dart source under `src/`, clean up root clutter, and define a dedicated `flutter` PT profile + project architecture doc.
@@ -41,3 +34,10 @@
 - **Changes:** Merged `--aab`, `--release`, and low-overhead `--serve` (`python3 -m http.server`) into [run.sh](run.sh); replaced `install-apt.sh` with universal [scripts/dev/install.sh](scripts/dev/install.sh) (`--apt`, `--download <android|linux|windows|deb|rpm>`); archived `scripts/release/` into `workspace/archive/`; updated [scripts/dev/verify_template.py](scripts/dev/verify_template.py).
 - **Why:** Eliminates extra release wrapper scripts and enables single-command `curl` installs/updates and low-overhead local Web previews.
 - **Verified:** `flutter build web --release` succeeded; `./run.sh --serve --port 8098` served with `22.8 MB` RSS (`0.3%` CPU, `5.7 GiB` system RAM available); Playwright MCP loaded `http://127.0.0.1:8098/` (`Abyss Chat`, `0` console errors); `./run.sh --audit` passed.
+
+## [2026-12-09 22:13] 80% CPU/RAM Build Cap, Gradle Warning Fix & README `curl` Docs
+
+- **Goal:** Cap `./run.sh --aab` at 80% CPU/RAM, eliminate Java 8 `-Xlint` build warnings, and document one-line `curl` install/download commands in `README.md` and `docs/README.md`.
+- **Changes:** Wrapped `run.sh --aab` in `systemd-run --user --scope` (`CPUQuota=$((nproc * 80))%`, `MemoryHigh=70%`, `MemoryMax=80%`, `nice -n 10`, `ionice -c 2 -n 7`); tuned `src/android/gradle.properties` (`-Xmx2560m`); added `-Xlint:-options` in `src/android/build.gradle.kts`; updated `README.md` and `docs/README.md` with `scripts/dev/install.sh` `curl` commands and `./run.sh` workflow.
+- **Why:** Prevents 100% CPU/RAM saturation and swap thrashing during `bundleRelease` (cutting build time from `568s` to `267s`) while keeping install/update docs in sync.
+- **Verified:** `./run.sh --aab` completed in `267.0s` (`CPUQuota=640%`, `MemoryMax=12153M`) with zero Java `-Xlint` warnings; `./run.sh --audit` and `./git-sync.sh --sync` passed.
