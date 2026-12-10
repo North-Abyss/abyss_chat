@@ -7,7 +7,11 @@
 
 ## 🚀 Immediate / High Priority
 
-- [ ] **Submit Play Store Update (`1.1.6+2026120901`):** Upload `releases/Abyss-Chat-v1.1.6-2026120901.aab` (verified 16 KB ELF aligned across all 16/16 64-bit `.so` files) to Google Play Console.
+- [ ] **Submit Play Store Update (`1.1.6+2026121001`):** Upload `releases/Abyss-Chat-v1.1.6-2026121001.aab` (16 KB ELF aligned + R8 obfuscation + Edge-to-Edge) to Google Play Console.
+- [ ] **Play Console Track & Store Cleanup (Manual):**
+  - Pause the outdated **Closed testing - Alpha** track (superseded >90 days ago).
+  - Review **Third-party app stores** distribution preferences in Play Console.
+- [ ] **Picture-in-Picture (PiP) for Video Calls & Media:** Implement Android PiP (`supportsPictureInPicture`, `onUserLeaveHint`, compact call/video layout) to improve engagement during active video calls.
 - [ ] **Expand Unit & Widget Test Coverage (`src/test/`):**
   - Add unit tests for `OutboxQueue`, `CryptoService` (AES-GCM round-trip), `CallController` glare collision, and `WebPasteHelper` conditional routing.
 - [ ] **Desktop Rich Clipboard Paste (Optional):**

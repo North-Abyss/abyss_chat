@@ -20,8 +20,8 @@
 # File Picker
 -keep class com.mr.flutter.plugin.filepicker.** { *; }
 
-# Super Clipboard / Desktop Drop
--keep class com.superlist.super_clipboard.** { *; }
+# Desktop Drop
+-keep class one.mixin.desktop.drop.** { *; }
 
 # Keep common serialization classes that might use reflection
 -keepclassmembers class * {

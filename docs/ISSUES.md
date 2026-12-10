@@ -32,6 +32,7 @@
 
 | Date | Issue | Resolution |
 | :--- | :--- | :--- |
+| `2026-12-10` | **Play Console: Edge-to-Edge & DEX Obfuscation (1%)** | Added `WindowCompat.setDecorFitsSystemWindows(window, false)` in `MainActivity.kt` (verified zero deprecated `statusBarColor`/`navigationBarColor` calls in `src/lib/`); enabled R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) + cleaned `proguard-rules.pro`. |
 | `2026-12-09` | **Play Store 16 KB Memory Page Size Violation** (`libirondash_engine_context_native.so` had `align=4096`) | Replaced `super_clipboard` with `package:web` (`web_paste_helper*.dart`), pinned `ndkVersion = "28.2.13676358"` & `useLegacyPackaging = false`. Verified `16/16` 64-bit `.so` files `>= 16384`. |
 | `2026-12-09` | **`DesktopDropPlugin` JavaCompile Failure on AGP 9** | Added `DesktopDropPlugin` reflection patch in `src/android/app/build.gradle.kts`. |
 | `2026-12-09` | **Login Footer `RenderFlex` 65 px Overflow** | Replaced `Row` with `Wrap` in `src/lib/features/auth/presentation/login_screen.dart`. |

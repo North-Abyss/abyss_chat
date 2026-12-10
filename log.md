@@ -7,13 +7,6 @@
 
 ## Recent Sessions
 
-## [2026-12-09 21:45] Complete Flutter Project Migration into `src/` & Smoke Test Fix
-
-- **Goal:** Move the entire Flutter project (all Dart code, tests, assets, pubspec, and Android/iOS/Web/Desktop targets) into `src/` for a pure PT root with zero symlinks.
-- **Changes:** Removed `lib -> src` symlink; moved `src/*` into `src/lib/` and relocated `android/`, `ios/`, `web/`, `linux/`, `macos/`, `windows/`, `assets/`, `test/`, `pubspec.*`, `analysis_options.yaml`, `devtools_options.yaml`, `distribute_options.yaml`, `abyss_chat.iml` into `src/`; updated `run.sh`, `scripts/release/build_aab.sh`, `scripts/release/git-release.sh`, `.gitignore`, `.idea/modules.xml`, `.github/workflows/release.yml`, `.github/workflows/web-deploy.yml`, `scripts/dev/verify_template.py`, `scripts/dev/verify_code_rules.py`, `src/ARCHITECTURE.md`, and `agent-memory.md`; replaced stale counter test in `src/test/widget_test.dart` with an `AbyssApp` smoke test and fixed a `Row` overflow in `src/lib/features/auth/presentation/login_screen.dart` using `Wrap`.
-- **Why:** Eliminates cross-platform symlink issues (e.g., Windows CI) while keeping the repository root strictly PT-governed and clean.
-- **Verified:** `./run.sh --audit` passed (`10/10` dirs, `12/12` files, `7/7` skills), `flutter analyze` passed (`No issues found!`), `./run.sh --test` passed (`1/1`), `./run.sh --aab` built `releases/Abyss-Chat-v1.1.6-2026120901.aab` (95.0 MB), and 16/16 64-bit `.so` files passed 16 KB alignment.
-
 ## [2026-12-09 21:56] PT `git-sync.sh` v0.6.0 Upgrade, Flutter `ARCHITECTURE.md` & Repo Sync
 
 - **Goal:** Upgrade `git-sync.sh` to PT v0.6.0, finalize Flutter + Abyss Chat `src/ARCHITECTURE.md`, verify rolling logs/MCP hooks, and sync changes to remote.
@@ -41,3 +34,10 @@
 - **Changes:** Created [docs/TODO.md](docs/TODO.md) and [docs/ISSUES.md](docs/ISSUES.md); linked both in [docs/README.md](docs/README.md); updated `super_clipboard` reference in [docs/meta/dependencies.md](docs/meta/dependencies.md) to reflect `package:web` (`web_paste_helper_web.dart`).
 - **Why:** Keeps future tasks (Play Store submission, Desktop clipboard paste, KGP migration, Wasm/E2EE backups) and known warnings/mitigations tracked in `docs/`.
 - **Verified:** `./run.sh --audit` and `./git-sync.sh --sync` passed.
+
+## [2026-12-10 11:24] Edge-to-Edge Fix, ProGuard Cleanup & AAB `1.1.6+2026121001`
+
+- **Goal:** Resolve Google Play Console Edge-to-Edge, deprecated API, and DEX obfuscation notices for `v1.1.6`.
+- **Changes:** Added `WindowCompat.setDecorFitsSystemWindows(window, false)` in [MainActivity.kt](src/android/app/src/main/kotlin/com/abyss/chat/MainActivity.kt); removed stale `super_clipboard` keep rule in [proguard-rules.pro](src/android/app/proguard-rules.pro); bumped `src/pubspec.yaml` to `1.1.6+2026121001`; documented Play Console manual items & PiP in [docs/TODO.md](docs/TODO.md) and [docs/ISSUES.md](docs/ISSUES.md).
+- **Why:** Ensures backward-compatible Edge-to-Edge on Android 15+ alongside R8 obfuscation and 16 KB alignment.
+- **Verified:** `./run.sh --aab` built `releases/Abyss-Chat-v1.1.6-2026121001.aab` (95.0 MB) under 80% cgroup cap; 16/16 64-bit `.so` files verified `>= 16384` alignment.
