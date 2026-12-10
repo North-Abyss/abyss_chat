@@ -21,7 +21,9 @@ Contains project planning, versions, and legal documentation.
 
 - [Changelog](docs/meta/CHANGELOG.md): History of notable changes.
 - [Release Notes](docs/meta/RELEASE_NOTES.md): Notes for each major release.
-- [Next Plan](docs/meta/NextPlan.md): The project roadmap and future plans.
+- [TODO & Roadmap](TODO.md): Active tasks, future plans, and feature roadmap.
+- [Known Issues](ISSUES.md): Open issues, mitigations, and resolved incidents.
+- [Next Plan](docs/meta/NextPlan.md): Original architecture/feature roadmap.
 - [Dependencies](docs/meta/dependencies.md): Core third-party packages used in the project.
 - [Privacy Policy (Legacy)](docs/meta/PRIVACY.md): The original extended privacy and terms of use document.
 

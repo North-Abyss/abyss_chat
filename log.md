@@ -7,13 +7,6 @@
 
 ## Recent Sessions
 
-## [2026-12-09 21:14] `src/` Reorganization, Root Cleanup & `flutter` PT Profile
-
-- **Goal:** Organize all Flutter Dart source under `src/`, clean up root clutter, and define a dedicated `flutter` PT profile + project architecture doc.
-- **Changes:** Moved `lib/*` → `src/` with `lib -> src` symlink; created [src/ARCHITECTURE.md](src/ARCHITECTURE.md) with the Abyss Chat directory tree and layer rules; added `flutter` profile to `.pt-profile` and `scripts/dev/verify_template.py`; moved `build_aab.sh`, `git-release.sh` → `scripts/release/` and `install-apt.sh` → `scripts/dev/`; wired `--aab` (with `free -h && nproc` headroom check) into `run.sh`; archived `deps.txt`, `tmp/`, and older `.aab` files into `workspace/`.
-- **Why:** Aligns Flutter source layout with PT's `src/` convention while preserving `package:abyss_chat/...` and Flutter CLI compatibility, and keeps the root directory minimal.
-- **Verified:** `./run.sh --audit` passed (`9/9` dirs, `12/12` files, `7/7` skills, env parity OK); `flutter analyze` passed (`No issues found!`).
-
 ## [2026-12-09 21:45] Complete Flutter Project Migration into `src/` & Smoke Test Fix
 
 - **Goal:** Move the entire Flutter project (all Dart code, tests, assets, pubspec, and Android/iOS/Web/Desktop targets) into `src/` for a pure PT root with zero symlinks.
@@ -41,3 +34,10 @@
 - **Changes:** Wrapped `run.sh --aab` in `systemd-run --user --scope` (`CPUQuota=$((nproc * 80))%`, `MemoryHigh=70%`, `MemoryMax=80%`, `nice -n 10`, `ionice -c 2 -n 7`); tuned `src/android/gradle.properties` (`-Xmx2560m`); added `-Xlint:-options` in `src/android/build.gradle.kts`; updated `README.md` and `docs/README.md` with `scripts/dev/install.sh` `curl` commands and `./run.sh` workflow.
 - **Why:** Prevents 100% CPU/RAM saturation and swap thrashing during `bundleRelease` (cutting build time from `568s` to `267s`) while keeping install/update docs in sync.
 - **Verified:** `./run.sh --aab` completed in `267.0s` (`CPUQuota=640%`, `MemoryMax=12153M`) with zero Java `-Xlint` warnings; `./run.sh --audit` and `./git-sync.sh --sync` passed.
+
+## [2026-12-10 11:12] Add `docs/TODO.md`, `docs/ISSUES.md` & Dependency Doc Sync
+
+- **Goal:** Document active roadmap/future plans, open/resolved issues, and update dependency docs after replacing `super_clipboard`.
+- **Changes:** Created [docs/TODO.md](docs/TODO.md) and [docs/ISSUES.md](docs/ISSUES.md); linked both in [docs/README.md](docs/README.md); updated `super_clipboard` reference in [docs/meta/dependencies.md](docs/meta/dependencies.md) to reflect `package:web` (`web_paste_helper_web.dart`).
+- **Why:** Keeps future tasks (Play Store submission, Desktop clipboard paste, KGP migration, Wasm/E2EE backups) and known warnings/mitigations tracked in `docs/`.
+- **Verified:** `./run.sh --audit` and `./git-sync.sh --sync` passed.

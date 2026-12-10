@@ -87,7 +87,7 @@ graph TD
   - *Why used*: Enables sending and receiving voice notes, and playing ringtones during calls.
 - **`image_picker` & `file_picker`**: Access to the device's file system and camera roll.
   - *Why used*: Allows users to share photos, videos, and documents securely over P2P.
-- **`desktop_drop` & `super_clipboard`**: Desktop-specific interactions.
+- **`desktop_drop`**: Desktop drag-and-drop file staging (Web paste is handled via `package:web` in `src/lib/core/utils/web_paste_helper_web.dart`).
   - *Why used*: Enables drag-and-drop file sharing and rich clipboard support for Windows/Linux/macOS desktop builds.
 - **`mobile_scanner` & `qr_flutter`**: QR code scanning and generation.
   - *Why used*: Allows users to easily add contacts or join networks by scanning a QR code instead of typing IDs.
